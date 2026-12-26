@@ -1,5 +1,6 @@
 import { readFile, access } from 'node:fs/promises';
 import path from 'node:path';
+import { profile, stackGroups } from '../src/content.ts';
 const pages = [
   'index.html',
   'cases/nextage-class/index.html',
@@ -13,6 +14,22 @@ const docs = new Map(
 let checked = 0;
 const descriptions = new Set();
 for (const [file, html] of docs) {
+  if ((html.match(/<meta property="og:site_name" content="Cristian Weissmantel"\s*\/>/g) || []).length !== 1)
+    throw Error(`${file}: missing or duplicate og:site_name`);
+  const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (schemas.length !== (file === 'index.html' ? 1 : 0))
+    throw Error(`${file}: unexpected JSON-LD count`);
+  if (file === 'index.html') {
+    const person = JSON.parse(schemas[0][1]);
+    const selected = new Set(['C#', '.NET', 'ASP.NET MVC', 'ASP.NET Core', 'React', 'TypeScript', 'Node.js', 'SQL Server', 'PostgreSQL']);
+    const expected = {
+      '@context': 'https://schema.org', '@type': 'Person', name: profile.name, jobTitle: profile.role,
+      worksFor: { '@type': 'Organization', name: profile.company },
+      url: 'https://cristianworth.github.io/portfolio/', sameAs: [profile.github, profile.linkedin],
+      knowsAbout: stackGroups.flatMap((group) => group.technologies.filter((technology) => selected.has(technology))),
+    };
+    if (JSON.stringify(person) !== JSON.stringify(expected)) throw Error(`${file}: invalid Person schema`);
+  }
   if (!/<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]+"\s*\/>/i.test(html))
     throw Error(`${file}: missing Content Security Policy`);
   if (!/<meta\s+name="referrer"\s+content="strict-origin-when-cross-origin"\s*\/>/i.test(html))
