@@ -53,7 +53,7 @@ Antes de uma nova versão, leia `CHANGELOG.md` e combine o incremento com Cristi
 
 - Para mudanças solicitadas ou aprovadas, prepare uma branch curta a partir de `main` remota atualizada, preservando trabalho local. Use issue quando houver algo a acompanhar; mudanças pequenas podem ser descritas diretamente no PR.
 - Respeite o escopo autorizado no pedido para issues, branches, commits, push e PR. Esse processo não amplia a autorização de uma entrega nem concede permissão operacional geral.
-- Abra um PR com a mudança, verificações, limitações e issue relacionada, quando houver. Use rascunho enquanto houver revisão ou validação pendente. Não há CI automático de PR neste repositório; registre essa ausência e não dispare o workflow de publicação apenas para obter um check.
+- Abra um PR com a mudança, verificações, limitações e issue relacionada, quando houver. Use rascunho enquanto houver revisão ou validação pendente. PRs para `main` executam automaticamente o CI de testes, build e verificação, sem publicar no Pages.
 - Integre somente após aprovação de Cristian para o diff revisado e confirmação das verificações aplicáveis ao SHA atual. Se o conteúdo mudar após a aprovação, apresente o novo diff e aguarde nova aprovação. Push direto em `main` exige autorização explícita.
 - Quando uma integração autorizada acionar a publicação existente, acompanhe a execução do commit integrado e confira o resultado publicado. Publicação manual mantém sua autorização própria; preserve as rotinas e as regras de versão acima.
 
