@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { render } from '../work/ssr/entry-server.js';
 const template = await readFile('dist/index.html', 'utf8');
 const origin = 'https://cristianworth.github.io/portfolio/';
+const csp = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';";
 const pages = [
   {
     page: 'home',
@@ -42,6 +43,7 @@ for (const page of pages) {
   const url = origin + (page.page === '404' ? '' : page.path);
   let html = template.replace('<!--app-html-->', render(page.page));
   html = html
+    .replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`)
     .replace(/<title>[^<]*<\/title>/, `<title>${page.title}</title>`)
     .replace(/(<meta\s+name="description"\s+content=")[^"]*/, `$1${page.description}`)
     .replace(/(<meta\s+property="og:title"\s+content=")[^"]*/, `$1${page.title}`)
