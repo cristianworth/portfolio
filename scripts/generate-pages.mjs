@@ -1,7 +1,19 @@
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { render } from '../work/ssr/entry-server.js';
+import { profile, stackGroups } from '../src/content.ts';
 const template = await readFile('dist/index.html', 'utf8');
 const origin = 'https://cristianworth.github.io/portfolio/';
+const selectedTechnologies = new Set(['C#', '.NET', 'ASP.NET MVC', 'ASP.NET Core', 'React', 'TypeScript', 'Node.js', 'SQL Server', 'PostgreSQL']);
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.role,
+  worksFor: { '@type': 'Organization', name: profile.company },
+  url: origin,
+  sameAs: [profile.github, profile.linkedin],
+  knowsAbout: stackGroups.flatMap((group) => group.technologies.filter((technology) => selectedTechnologies.has(technology))),
+};
 const csp = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';";
 const assets = await readdir('dist/assets');
 const fontPreloads = ['manrope', 'dm-sans'].map((name) => {
@@ -59,6 +71,8 @@ for (const page of pages) {
   if (page.page === '404')
     html = html.replace('</head>', '<meta name="robots" content="noindex" /></head>');
   else html = html.replace('</head>', `${fontPreloads}\n</head>`);
+  if (page.page === 'home')
+    html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>\n</head>`);
   const target = page.page === '404' ? 'dist/404.html' : `dist/${page.path}index.html`;
   if (page.page !== '404') await mkdir(`dist/${page.path}`, { recursive: true });
   await writeFile(target, html);
