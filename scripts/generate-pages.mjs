@@ -1,8 +1,14 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { render } from '../work/ssr/entry-server.js';
 const template = await readFile('dist/index.html', 'utf8');
 const origin = 'https://cristianworth.github.io/portfolio/';
 const csp = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';";
+const assets = await readdir('dist/assets');
+const fontPreloads = ['manrope', 'dm-sans'].map((name) => {
+  const matches = assets.filter((asset) => new RegExp(`^${name}-latin-wght-normal-.+\\.woff2$`).test(asset));
+  if (matches.length !== 1) throw Error(`Expected exactly one ${name} Latin font, found ${matches.length}`);
+  return `<link rel="preload" as="font" type="font/woff2" crossorigin href="/portfolio/assets/${matches[0]}" />`;
+}).join('\n');
 const pages = [
   {
     page: 'home',
@@ -52,6 +58,7 @@ for (const page of pages) {
     .replace(/(<link\s+rel="canonical"\s+href=")[^"]*/, `$1${url}`);
   if (page.page === '404')
     html = html.replace('</head>', '<meta name="robots" content="noindex" /></head>');
+  else html = html.replace('</head>', `${fontPreloads}\n</head>`);
   const target = page.page === '404' ? 'dist/404.html' : `dist/${page.path}index.html`;
   if (page.page !== '404') await mkdir(`dist/${page.path}`, { recursive: true });
   await writeFile(target, html);

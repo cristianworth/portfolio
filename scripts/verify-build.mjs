@@ -22,6 +22,12 @@ for (const [file, html] of docs) {
         !/\stype\s*=\s*(?:"application\/ld\+json"|'application\/ld\+json')/i.test(tag))
       throw Error(`${file}: inline executable script`);
   }
+  if (file !== '404.html') {
+    for (const font of ['manrope', 'dm-sans']) {
+      const preload = new RegExp(`<link rel="preload" as="font" type="font/woff2" crossorigin href="/portfolio/assets/${font}-latin-wght-normal-[^"]+\\.woff2"\\s*/?>`, 'g');
+      if ((html.match(preload) || []).length !== 1) throw Error(`${file}: missing or duplicate ${font} font preload`);
+    }
+  }
   const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1];
   const socialDescription = html.match(/<meta\s+property="og:description"\s+content="([^"]+)"/)?.[1];
   if (!description || description !== socialDescription || descriptions.has(description)) {
