@@ -4,7 +4,7 @@
 
 ## Como verifiquei
 
-<!-- Informe verificações, resultados e limitações. Registre CI não aplicável e o efeito de publicação da integração. -->
+<!-- Informe verificações, resultados e limitações. Confira o CI automático de PR e registre o efeito de publicação da integração. -->
 
 ## Issue relacionada
 
