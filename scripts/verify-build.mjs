@@ -13,6 +13,15 @@ const docs = new Map(
 let checked = 0;
 const descriptions = new Set();
 for (const [file, html] of docs) {
+  if (!/<meta\s+http-equiv="Content-Security-Policy"\s+content="[^"]+"\s*\/>/i.test(html))
+    throw Error(`${file}: missing Content Security Policy`);
+  if (!/<meta\s+name="referrer"\s+content="strict-origin-when-cross-origin"\s*\/>/i.test(html))
+    throw Error(`${file}: missing referrer policy`);
+  for (const [tag] of html.matchAll(/<script\b[^>]*>/gi)) {
+    if (!/\ssrc\s*=\s*(?:"[^"]+"|'[^']+'|[^\s>]+)/i.test(tag) &&
+        !/\stype\s*=\s*(?:"application\/ld\+json"|'application\/ld\+json')/i.test(tag))
+      throw Error(`${file}: inline executable script`);
+  }
   const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1];
   const socialDescription = html.match(/<meta\s+property="og:description"\s+content="([^"]+)"/)?.[1];
   if (!description || description !== socialDescription || descriptions.has(description)) {
